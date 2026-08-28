@@ -2,76 +2,66 @@ SMS Spam Classification Pipeline: A Comparative Study of Machine Learning Models
 
  Project Overview
 This repository contains the official implementation of a Natural Language Processing (NLP) pipeline designed for automated binary classification of SMS messages into **Legitimate (Ham)** or **Spam**. 
+# Comparative Analysis of Machine Learning Models for SMS Spam Detection
 
-The study evaluates the impact of dataset scaling on baseline classifiers (**Multinomial Naive Bayes**, **Logistic Regression**, and **Linear Support Vector Classification**) using progressive dataset sizes (1,000, 3,000, and ~5,572 samples).
+An end-to-end Natural Language Processing (NLP) pipeline that evaluates and compares traditional machine learning classifiers for SMS spam detection. This project demonstrates text preprocessing, feature extraction using TF-IDF, model training, and performance evaluation on scaled datasets.
 
-The project is submitted as part of the academic coursework for the Bachelor of Science in Applied Artificial Intelligence.
 
----
+## 📌 Executive Summary
 
-System Architecture & Methodology
+Spam messaging poses security and privacy risks to mobile users. This project benchmarks two popular machine learning algorithms—**Multinomial Naive Bayes (NB)** and **Linear Support Vector Classification (LinearSVC)**—to determine the most effective approach for short-text classification.
 
-The classification pipeline follows a modular sequence:
-1. **Text Preprocessing**:
-   - Lowercase normalization.
-   - Regular expression (Regex) filtering to strip URLs (`https?://\S+|www\.\S+`) and numerical digits (`\d+`).
-   - Removal of standard English punctuation marks.
-   - Filtering of non-informative English stopwords (`nltk.corpus.stopwords`).
-   - Stemming using the Porter Stemming algorithm (`nltk.stem.PorterStemmer`).
-2. **Feature Extraction**:
-   - Term Frequency-Inverse Document Frequency (TF-IDF) vectorization constrained to `max_features=3000`.
-3. **Model Evaluation**:
-   - Progressive evaluation using an 80/20 Train/Test split across three distinct scale subsets (1k, 3k, and Full).
-4. **Inference Pipeline**:
-   - Real-time custom classification engine (`predict_custom_message()`) utilizing the optimal trained model (`LinearSVC`).
+* **Best Performing Model:** `LinearSVC`
+* **Top Accuracy:** **97.85%** (on the full dataset)
+* **High Recall for Spam:** **90.00%** (minimizing undetected spam messages)
 
 ---
 
-Experimental Results & Comparative Performance
+## 📊 Performance Overview & Comparison
 
-| Dataset Scale | Model | Accuracy (%) | Precision (%) | Recall (%) | F1-Score (%) |
-| :--- | :--- | :---: | :---: | :---: | :---: |
-| **Small (1,000)** | Multinomial NB | 91.00 | 100.00 | 30.77 | 47.06 |
-| **Small (1,000)** | Logistic Regression | 87.50 | 100.00 | 3.85 | 7.41 |
-| **Small (1,000)** | **Linear SVM** | **95.00** | **100.00** | **61.54** | **76.19** |
-| **Medium (3,000)**| Multinomial NB | 96.00 | 100.00 | 75.51 | 86.05 |
-| **Medium (3,000)**| Logistic Regression | 91.83 | 96.23 | 52.04 | 67.55 |
-| **Medium (3,000)**| **Linear SVM** | **97.17** | **100.00** | **82.65** | **90.50** |
-| **Full (~5,572)** | Multinomial NB | 97.85 | 100.00 | 84.00 | 91.30 |
-| **Full (~5,572)** | Logistic Regression | 95.25 | 97.09 | 66.67 | 79.05 |
-| **Full (~5,572)** | **Linear SVM** | **98.12** | **98.50** | **87.33** | **92.58** |
+Both models were evaluated on the **SMS Spam Collection Dataset** ($N=5,572$) using an 80/20 train-test split. To analyze scalability and data efficiency, models were also tested on reduced dataset sizes (25%, 50%, and 75%).
 
-Key Findings:
-- **Optimal Classifier**: `LinearSVC` consistently outperformed probabilistic and logistic models across all metrics, achieving an overall **Accuracy of 98.12%** and an **F1-Score of 92.58%** on the full dataset.
-- **Sensitivity to Dataset Size**: Logistic Regression exhibited high sensitivity to sample sparsity in smaller subsets (3.85% Recall at 1,000 samples), but demonstrated significant recovery as data volume scaled to full capacity.
-- **Precision Optimization**: Multinomial Naive Bayes maintained zero False Positives across all scales (100.00% Precision), making it a conservative candidate for environments where False Positive suppression is prioritized over Recall.
+### Final Model Comparison (100% Dataset)
+
+| Metric | Multinomial Naive Bayes | Linear Support Vector Classifier (LinearSVC) |
+| :--- | :---: | :---: |
+| **Accuracy** | 97.67% | **97.85%** |
+| **Precision (Spam)** | **100.00%** | 93.91% |
+| **Recall (Spam)** | 82.67% | **90.00%** |
+| **F1-Score (Spam)** | 90.51% | **91.91%** |
 
 ---
 
- Repository Structure
+## 📈 Scalability Analysis (Data Scaling)
 
-
-```
-
-.
-├── SMS_Spam_Detection_NLP.ipynb   # Main Jupyter Notebook containing full pipeline & experiments
-├── spam.csv                        # UCI SMS Spam Collection dataset
-└── README.md                       # Academic project documentation
-
-```
+| Dataset Size | Model | Accuracy | Spam Precision | Spam Recall | Spam F1-Score |
+| :---: | :--- | :---: | :---: | :---: | :---: |
+| **25%** | Naive Bayes | 95.96% | 100.00% | 70.00% | 82.35% |
+| | LinearSVC | 96.86% | 91.89% | 85.00% | 88.31% |
+| **50%** | Naive Bayes | 97.31% | 100.00% | 80.00% | 88.89% |
+| | LinearSVC | 97.31% | 94.44% | 85.00% | 89.47% |
+| **75%** | Naive Bayes | 97.31% | 100.00% | 80.00% | 88.89% |
+| | LinearSVC | 97.76% | 94.38% | 88.89% | 91.56% |
+| **100%** | Naive Bayes | 97.67% | 100.00% | 82.67% | 90.51% |
+| | **LinearSVC** | **97.85%** | **93.91%** | **90.00%** | **91.91%** |
 
 ---
 
- Dependencies & Requirements
+## 🛠️ Pipeline Architecture
 
-- **Language**: Python 3.x
-- **Data Manipulation**: `pandas`, `numpy`
-- **NLP Library**: `nltk`
-- **Machine Learning**: `scikit-learn`
+1. **Text Preprocessing:**
+   - Lowercasing & noise removal (special characters, digits, punctuation via Regex).
+   - Tokenization & English Stopwords removal using NLTK.
+   - Word Stemming via `PorterStemmer`.
 
-To install the necessary dependencies, run:
-```bash
-pip install pandas numpy nltk scikit-learn
+2. **Feature Extraction:**
+   - Vectorization using `TfidfVectorizer` (max features tuned to 3,000).
+
+3. **Classification & Evaluation:**
+   - Model fitting (`MultinomialNB` vs `LinearSVC`).
+   - Evaluation metrics: Accuracy, Precision, Recall, F1-Score, and Confusion Matrix.
+
+---
 
 
  Author Information
